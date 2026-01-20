@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} - E-Learning Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-question-circle me-2"></i>{{ quiz.title }}</h3>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-info me-2">{{ quiz.get_category_display }}</span>
+                        <span class="badge bg-secondary me-2">{{ quiz.get_level_display }}</span>
+                        <span class="badge bg-warning text-dark">{{ quiz.get_quiz_type_display }}</span>
+                    </div>
+                    <small class="text-muted">{{ questions.count }} question{{ questions.count|pluralize }}</small>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for question in questions %}
+                        <div class="mb-4 p-3 border rounded">
+                            <h5>Question {{ forloop.counter }}</h5>
+                            <p class="mb-3">{{ question.question_text }}</p>
+                            
+                            {% if quiz.quiz_type == 'mcq' %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="question_{{ question.id }}" value="{{ question.option_a }}" id="q{{ question.id }}_a" required>
+                                    <label class="form-check-label" for="q{{ question.id }}_a">
+                                        A) {{ question.option_a }}
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="question_{{ question.id }}" value="{{ question.option_b }}" id="q{{ question.id }}_b">
+                                    <label class="form-check-label" for="q{{ question.id }}_b">
+                                        B) {{ question.option_b }}
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="question_{{ question.id }}" value="{{ question.option_c }}" id="q{{ question.id }}_c">
+                                    <label class="form-check-label" for="q{{ question.id }}_c">
+                                        C) {{ question.option_c }}
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="question_{{ question.id }}" value="{{ question.option_d }}" id="q{{ question.id }}_d">
+                                    <label class="form-check-label" for="q{{ question.id }}_d">
+                                        D) {{ question.option_d }}
+                                    </label>
+                                </div>
+                            {% else %}
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" name="question_{{ question.id }}" placeholder="Enter your answer here..." required>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'quiz_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Quizzes
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check me-1"></i>Submit Quiz
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-save progress (optional enhancement)
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const inputs = form.querySelectorAll('input[type="radio"], input[type="text"]');
+    
+    inputs.forEach(input => {
+        input.addEventListener('change', function() {
+            // Save to localStorage for recovery
+            localStorage.setItem('quiz_{{ quiz.id }}_' + this.name, this.value);
+        });
+        
+        // Restore saved values
+        const savedValue = localStorage.getItem('quiz_{{ quiz.id }}_' + input.name);
+        if (savedValue) {
+            if (input.type === 'radio' && input.value === savedValue) {
+                input.checked = true;
+            } else if (input.type === 'text') {
+                input.value = savedValue;
+            }
+        }
+    });
+    
+    // Clear saved data on submit
+    form.addEventListener('submit', function() {
+        inputs.forEach(input => {
+            localStorage.removeItem('quiz_{{ quiz.id }}_' + input.name);
+        });
+    });
+});
+</script>
+{% endblock %}

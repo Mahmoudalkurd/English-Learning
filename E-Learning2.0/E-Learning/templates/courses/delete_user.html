@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete User - E-Learning Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h3><i class="fas fa-exclamation-triangle me-2"></i>Delete User</h3>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">Are you sure you want to delete the user <strong>"{{ user_to_delete.username }}"</strong>?</p>
+                <p class="text-muted">This action cannot be undone. All data associated with this user will be permanently deleted.</p>
+                
+                <div class="alert alert-warning">
+                    <strong>User Details:</strong><br>
+                    Username: {{ user_to_delete.username }}<br>
+                    Email: {{ user_to_delete.email }}<br>
+                    Role: {{ user_to_delete.userprofile.get_role_display }}
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'manage_users' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>Delete User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

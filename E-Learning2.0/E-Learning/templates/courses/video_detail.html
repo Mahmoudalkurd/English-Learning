@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ video.title }} - E-Learning Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h2>{{ video.title }}</h2>
+                    <div class="mb-3">
+                        <span class="badge bg-info me-2">{{ video.get_category_display }}</span>
+                        <span class="badge bg-secondary me-2">{{ video.get_level_display }}</span>
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>{{ video.uploaded_by.username }}
+                            <span class="ms-3">
+                                <i class="fas fa-calendar me-1"></i>{{ video.created_at|date:"M d, Y" }}
+                            </span>
+                        </small>
+                    </div>
+                    
+                    <!-- Video Player -->
+                    <div class="ratio ratio-16x9 mb-4">
+                        {% if video.video_type == 'youtube' %}
+                            <!-- YouTube Embed -->
+                            <iframe 
+                                src="{{ video.get_youtube_embed_url }}" 
+                                class="rounded"
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowfullscreen>
+                            </iframe>
+                        {% else %}
+                            <!-- Local Video File -->
+                            <video controls class="rounded" preload="metadata">
+                                <source src="{{ video.file.url }}" type="video/mp4">
+                                <source src="{{ video.file.url }}" type="video/webm">
+                                <source src="{{ video.file.url }}" type="video/ogg">
+                                Your browser does not support the video tag.
+                            </video>
+                        {% endif %}
+                    </div>
+                    
+                    <h4>Description</h4>
+                    <p>{{ video.description|linebreaks }}</p>
+                    
+                    <!-- Debug Info (remove in production) -->
+                    {% if user.is_superuser %}
+                        <div class="alert alert-info mt-3">
+                            <small><strong>Debug Info:</strong> Video file path: {{ video.file.url }}</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle me-2"></i>Video Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">Category:</dt>
+                        <dd class="col-sm-7">{{ video.get_category_display }}</dd>
+                        
+                        <dt class="col-sm-5">Level:</dt>
+                        <dd class="col-sm-7">{{ video.get_level_display }}</dd>
+                        
+                        <dt class="col-sm-5">Instructor:</dt>
+                        <dd class="col-sm-7">{{ video.uploaded_by.username }}</dd>
+                        
+                        <dt class="col-sm-5">Uploaded:</dt>
+                        <dd class="col-sm-7">{{ video.created_at|date:"M d, Y" }}</dd>
+                    </dl>
+                    
+                    <div class="d-grid gap-2">
+                        {% if user_profile.role == 'teacher' and video.uploaded_by == user %}
+                            <a href="{% url 'teacher_videos' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to My Videos
+                            </a>
+                        {% else %}
+                            <a href="{% url 'video_list' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Videos
+                            </a>
+                        {% endif %}
+                        
+                        {% if user_profile.role == 'student' %}
+                            <a href="{% url 'quiz_list' %}?category={{ video.category }}&level={{ video.level }}" class="btn btn-success">
+                                <i class="fas fa-question-circle me-1"></i>Take Related Quiz
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- More Videos -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6><i class="fas fa-video me-2"></i>More Videos</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid">
+                        <a href="{% url 'video_list' %}?category={{ video.category }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-video me-1"></i>More {{ video.get_category_display }} Videos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

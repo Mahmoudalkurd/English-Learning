@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}My Students - E-Learning Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-users me-2"></i>My Students</h2>
+                    <p class="text-muted">View students enrolled in your courses and their quiz performance</p>
+                </div>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-book fa-2x mb-2"></i>
+                    <h3>{{ teacher_courses.count }}</h3>
+                    <p class="mb-0">My Courses</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-graduate fa-2x mb-2"></i>
+                    <h3>{{ enrolled_students.count }}</h3>
+                    <p class="mb-0">Enrolled Students</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-question-circle fa-2x mb-2"></i>
+                    <h3>{{ quiz_students|length }}</h3>
+                    <p class="mb-0">Students Taking Quizzes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-2x mb-2"></i>
+                    <h3>
+                        {% if student_progress %}
+                            {{ student_progress|length }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </h3>
+                    <p class="mb-0">Active Learners</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Enrollments -->
+    {% if enrolled_students %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-graduation-cap me-2"></i>Course Enrollments</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Email</th>
+                                    <th>Course</th>
+                                    <th>Level</th>
+                                    <th>Preferred Category</th>
+                                    <th>Enrolled Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for enrollment in enrolled_students %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ enrollment.student.first_name }} {{ enrollment.student.last_name }}</strong>
+                                        <small class="text-muted ms-2">(@{{ enrollment.student.username }})</small>
+                                    </td>
+                                    <td>{{ enrollment.student.email }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ enrollment.course.title }}</span>
+                                    </td>
+                                    <td>
+                                        {% if enrollment.student.userprofile.level %}
+                                            <span class="badge bg-info">{{ enrollment.student.userprofile.get_level_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Not Set</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if enrollment.student.userprofile.preferred_category %}
+                                            <span class="badge bg-success">{{ enrollment.student.userprofile.get_preferred_category_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Not Set</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ enrollment.date_enrolled|date:"M d, Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quiz Performance -->
+    {% if quiz_students %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-chart-bar me-2"></i>Quiz Performance</h4>
+                    <small class="text-muted">Students who have taken your quizzes</small>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Email</th>
+                                    <th>Level</th>
+                                    <th>Preferred Category</th>
+                                    <th>Quizzes Completed</th>
+                                    <th>Questions Answered</th>
+                                    <th>Accuracy</th>
+                                    <th>Performance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in quiz_students %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ student.student__first_name }} {{ student.student__last_name }}</strong>
+                                        <small class="text-muted ms-2">(@{{ student.student__username }})</small>
+                                    </td>
+                                    <td>{{ student.student__email }}</td>
+                                    <td>
+                                        {% if student.student__userprofile__level %}
+                                            <span class="badge bg-info">{{ student.student__userprofile__level|title }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Not Set</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if student.student__userprofile__preferred_category %}
+                                            <span class="badge bg-success">{{ student.student__userprofile__preferred_category|title }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Not Set</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            {% for key, value in student_progress.items %}
+                                                {% if key == student.student__id %}{{ value.completed_quizzes }}{% endif %}
+                                            {% endfor %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% for key, value in student_progress.items %}
+                                            {% if key == student.student__id %}{{ value.total_questions }}{% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        {% for key, value in student_progress.items %}
+                                            {% if key == student.student__id %}
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar 
+                                                    {% if value.accuracy >= 80 %}bg-success
+                                                    {% elif value.accuracy >= 60 %}bg-warning
+                                                    {% else %}bg-danger{% endif %}"
+                                                    style="width: {{ value.accuracy }}%">
+                                                    {{ value.accuracy|floatformat:1 }}%
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        {% for key, value in student_progress.items %}
+                                            {% if key == student.student__id %}
+                                                {% if value.accuracy >= 80 %}
+                                                    <span class="badge bg-success">
+                                                        <i class="fas fa-trophy"></i> Excellent
+                                                    </span>
+                                                {% elif value.accuracy >= 60 %}
+                                                    <span class="badge bg-warning">
+                                                        <i class="fas fa-thumbs-up"></i> Good
+                                                    </span>
+                                                {% elif value.accuracy > 0 %}
+                                                    <span class="badge bg-danger">
+                                                        <i class="fas fa-redo"></i> Needs Practice
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">
+                                                        <i class="fas fa-question"></i> No Data
+                                                    </span>
+                                                {% endif %}
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- No Students Message -->
+    {% if not enrolled_students and not quiz_students %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                    <h4>No Students Yet</h4>
+                    <p class="text-muted">You don't have any students enrolled in your courses or taking your quizzes yet.</p>
+                    <div class="mt-4">
+                        <a href="{% url 'add_course' %}" class="btn btn-primary me-2">
+                            <i class="fas fa-plus me-1"></i>Create Course
+                        </a>
+                        <a href="{% url 'create_quiz' %}" class="btn btn-success">
+                            <i class="fas fa-question-circle me-1"></i>Create Quiz
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Performance Insights -->
+    {% if quiz_students %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-lightbulb me-2"></i>Teaching Insights</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>High Performers</h6>
+                            <ul class="list-unstyled">
+                                {% for student in quiz_students %}
+                                    {% for key, value in student_progress.items %}
+                                        {% if key == student.student__id and value.accuracy >= 80 %}
+                                        <li class="mb-2">
+                                            <i class="fas fa-star text-warning me-2"></i>
+                                            <strong>{{ student.student__first_name }} {{ student.student__last_name }}</strong>
+                                            - {{ value.accuracy|floatformat:1 }}% accuracy
+                                        </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Students Needing Support</h6>
+                            <ul class="list-unstyled">
+                                {% for student in quiz_students %}
+                                    {% for key, value in student_progress.items %}
+                                        {% if key == student.student__id and value.accuracy < 60 and value.accuracy > 0 %}
+                                        <li class="mb-2">
+                                            <i class="fas fa-hand-helping text-info me-2"></i>
+                                            <strong>{{ student.student__first_name }} {{ student.student__last_name }}</strong>
+                                            - {{ value.accuracy|floatformat:1 }}% accuracy
+                                        </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,320 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Dashboard - E-Learning Platform{% endblock %}
+
+{% block content %}
+<!-- Statistics Overview Section -->
+<div class="dashboard-stats mb-5">
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-secondary text-white h-100">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-book fa-2x mb-2"></i>
+                    <h3 class="mb-1">{{ courses.count }}</h3>
+                    <p class="mb-0">My Courses</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-dark h-100">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-video fa-2x mb-2"></i>
+                    <h3 class="mb-1">{{ videos.count }}</h3>
+                    <p class="mb-0">My Videos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-question-circle fa-2x mb-2"></i>
+                    <h3 class="mb-1">{{ quizzes.count }}</h3>
+                    <p class="mb-0">My Quizzes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-users fa-2x mb-2"></i>
+                    <h3 class="mb-1">{{ total_students|default:0 }}</h3>
+                    <p class="mb-0">My Students</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Courses Section -->
+<div class="dashboard-section mb-5">
+    <div class="section-header d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-book me-2"></i>My Courses</h2>
+        <div>
+            <a href="{% url 'teacher_courses' %}" class="btn btn-outline-warning me-2">
+                <i class="fas fa-cog me-1"></i>Manage All
+            </a>
+            <a href="{% url 'add_course' %}" class="btn btn-warning">
+                <i class="fas fa-plus me-1"></i>Add Course
+            </a>
+        </div>
+    </div>
+
+    <div class="section-content">
+        {% if courses %}
+            <div class="row">
+                {% for course in courses|slice:":6" %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ course.title|truncatechars:25 }}</h6>
+                                <p class="card-text small text-muted">{{ course.description|truncatewords:8 }}</p>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-users me-1"></i>{{ course.enrollment_count }} student{{ course.enrollment_count|pluralize }}
+                                    </span>
+                                    <small class="text-muted">{{ course.created_at|date:"M d, Y" }}</small>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a href="{% url 'edit_course' course.id %}" class="btn btn-outline-warning btn-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'delete_course' course.id %}" class="btn btn-outline-danger btn-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if courses.count > 6 %}
+                <div class="text-center mt-3">
+                    <a href="{% url 'teacher_courses' %}" class="btn btn-outline-warning">
+                        <i class="fas fa-cog me-1"></i>Manage All Courses ({{ courses.count }})
+                    </a>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted mb-2">No courses created yet</h4>
+                <p class="text-muted mb-4">Create your first course to start teaching and engaging with students.</p>
+                <div>
+                    <a href="{% url 'add_course' %}" class="btn btn-warning me-2">
+                        <i class="fas fa-plus me-1"></i>Create Your First Course
+                    </a>
+                    <a href="{% url 'teacher_courses' %}" class="btn btn-outline-warning">
+                        <i class="fas fa-cog me-1"></i>Manage Courses
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Videos Section -->
+<div class="dashboard-section mb-5">
+    <div class="section-header d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-video me-2"></i>My Videos</h2>
+        <div>
+            <a href="{% url 'teacher_videos' %}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-cog me-1"></i>Manage All
+            </a>
+            <a href="{% url 'upload_video' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Add Video
+            </a>
+        </div>
+    </div>
+
+    <div class="section-content">
+        {% if videos %}
+        <div class="row">
+            {% for video in videos|slice:":6" %}
+            <div class="col-md-4 col-lg-3 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-title">{{ video.title|truncatechars:25 }}</h6>
+                        <p class="card-text small text-muted">{{ video.description|truncatewords:8 }}</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-info">{{ video.get_category_display }}</span>
+                            <span class="badge bg-secondary">{{ video.get_level_display }}</span>
+                        </div>
+                        <div class="mb-2">
+                            {% if video.video_type == 'youtube' %}
+                                <span class="badge bg-danger"><i class="fab fa-youtube me-1"></i>YouTube</span>
+                            {% else %}
+                                <span class="badge bg-primary"><i class="fas fa-file-video me-1"></i>File</span>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">{{ video.created_at|date:"M d, Y" }}</small>
+                            <a href="{% url 'video_detail' video.id %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-play"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if videos.count > 6 %}
+        <div class="text-center mt-3">
+            <a href="{% url 'teacher_videos' %}" class="btn btn-outline-primary">
+                <i class="fas fa-cog me-1"></i>Manage All Videos ({{ videos.count }})
+            </a>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-video fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted mb-2">No videos uploaded yet</h5>
+            <p class="text-muted mb-4">Upload your first video to start sharing educational content.</p>
+            <div>
+                <a href="{% url 'upload_video' %}" class="btn btn-primary me-2">
+                    <i class="fas fa-plus me-1"></i>Add Your First Video
+                </a>
+                <a href="{% url 'teacher_videos' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-cog me-1"></i>Manage Videos
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quizzes Section -->
+<div class="dashboard-section mb-5">
+    <div class="section-header d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-question-circle me-2"></i>My Quizzes</h2>
+        <div>
+            <a href="{% url 'teacher_quizzes' %}" class="btn btn-outline-success me-2">
+                <i class="fas fa-cog me-1"></i>Manage All
+            </a>
+            <a href="{% url 'create_quiz' %}" class="btn btn-success">
+                <i class="fas fa-plus me-1"></i>Create Quiz
+            </a>
+        </div>
+    </div>
+
+    <div class="section-content">
+        {% if quizzes %}
+        <div class="row">
+            {% for quiz in quizzes|slice:":6" %}
+            <div class="col-md-4 col-lg-3 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-title">{{ quiz.title|truncatechars:25 }}</h6>
+                        <p class="card-text small text-muted">
+                            <i class="fas fa-list me-1"></i>{{ quiz.questions.count }} questions
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-info">{{ quiz.get_category_display }}</span>
+                            <span class="badge bg-secondary">{{ quiz.get_level_display }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">{{ quiz.created_at|date:"M d, Y" }}</small>
+                            <a href="{% url 'add_questions' quiz.id %}" class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if quizzes.count > 6 %}
+        <div class="text-center mt-3">
+            <a href="{% url 'teacher_quizzes' %}" class="btn btn-outline-success">
+                <i class="fas fa-cog me-1"></i>Manage All Quizzes ({{ quizzes.count }})
+            </a>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-question-circle fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted mb-2">No quizzes created yet</h5>
+            <p class="text-muted mb-4">Create your first quiz to test student knowledge and engagement.</p>
+            <div>
+                <a href="{% url 'create_quiz' %}" class="btn btn-success me-2">
+                    <i class="fas fa-plus me-1"></i>Create Your First Quiz
+                </a>
+                <a href="{% url 'teacher_quizzes' %}" class="btn btn-outline-success">
+                    <i class="fas fa-cog me-1"></i>Manage Quizzes
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Students Section -->
+<div class="dashboard-section mb-5">
+    <div class="section-header d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-users me-2"></i>My Students</h2>
+        <div>
+            <a href="{% url 'teacher_students' %}" class="btn btn-outline-info">
+                <i class="fas fa-eye me-1"></i>View All Students
+            </a>
+        </div>
+    </div>
+
+    <div class="section-content">
+        {% if total_students > 0 %}
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-graduate fa-3x mb-3"></i>
+                        <h2 class="mb-2">{{ total_students }}</h2>
+                        <p class="mb-0 h6">Total Students</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <h6>Recent Student Enrollments</h6>
+                        {% if recent_enrollments %}
+                            <div class="mb-3">
+                                <p class="text-muted mb-2">Latest students in your courses:</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for enrollment in recent_enrollments %}
+                                    <span class="badge bg-light text-dark border">
+                                        {{ enrollment.student.first_name }} {{ enrollment.student.last_name }}
+                                    </span>
+                                    {% endfor %}
+                                    {% if total_students > 3 %}
+                                    <span class="badge bg-secondary">
+                                        + {{ total_students|add:"-3" }} more
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-3">No student enrollments yet. Students will appear here when they join your courses.</p>
+                        {% endif %}
+                        <a href="{% url 'teacher_students' %}" class="btn btn-primary">
+                            <i class="fas fa-users me-1"></i>View All Students
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted mb-2">No students yet</h5>
+            <p class="text-muted mb-4">Students will appear here when they enroll in your courses or take your quizzes.</p>
+            <div>
+                <a href="{% url 'add_course' %}" class="btn btn-primary me-2">
+                    <i class="fas fa-plus me-1"></i>Create Course
+                </a>
+                <a href="{% url 'create_quiz' %}" class="btn btn-success">
+                    <i class="fas fa-question-circle me-1"></i>Create Quiz
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

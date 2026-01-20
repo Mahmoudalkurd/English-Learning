@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - E-Learning Platform{% endblock %}
+
+{% block content %}
+<div class="dashboard-stats mb-5">
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-dark h-100">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-video fa-2x mb-2"></i>
+                    <h3 class="mb-1">{{ videos.count }}</h3>
+                    <p class="mb-0">Available Videos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-question-circle fa-2x mb-2"></i>
+                    <h3 class="mb-1">{{ quizzes.count }}</h3>
+                    <p class="mb-0">Available Quizzes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <h3 class="mb-1">{{ completed_quizzes.count }}</h3>
+                    <p class="mb-0">Completed Quizzes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-secondary text-white h-100">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-user-graduate fa-2x mb-2"></i>
+                    <h3 class="mb-1">
+                        {% if user_profile.level %}{{ user_profile.get_level_display|truncatechars:10 }}{% else %}Not Set{% endif %}
+                    </h3>
+                    <p class="mb-0">Current Level</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preferences Section -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5><i class="fas fa-cog me-2"></i>Learning Preferences</h5>
+                        <p class="mb-0">
+                            Level: <span class="badge bg-info">{% if user_profile.level %}{{ user_profile.get_level_display }}{% else %}Not Set{% endif %}</span>
+                            Category: <span class="badge bg-success">{% if user_profile.preferred_category %}{{ user_profile.get_preferred_category_display }}{% else %}Not Set{% endif %}</span>
+                        </p>
+                    </div>
+                    <div>
+                        <a href="{% url 'student_progress' %}" class="btn btn-primary me-2">
+                            <i class="fas fa-chart-line me-1"></i>View Progress
+                        </a>
+                        <a href="{% url 'update_preferences' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-1"></i>Update Preferences
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3><i class="fas fa-video me-2"></i>Recent Videos</h3>
+            <a href="{% url 'video_list' %}" class="btn btn-outline-primary btn-sm">View All</a>
+        </div>
+        
+        {% if videos %}
+            <div class="row">
+                {% for video in videos %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ video.title|truncatechars:25 }}</h6>
+                                <p class="card-text small">{{ video.description|truncatewords:8 }}</p>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-info">{{ video.get_category_display }}</span>
+                                    <span class="badge bg-secondary">{{ video.get_level_display }}</span>
+                                </div>
+                                <a href="{% url 'video_detail' video.id %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-play me-1"></i>Watch
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center">
+                <i class="fas fa-video fa-2x text-muted mb-2"></i>
+                <p class="text-muted">No videos available for your preferences.</p>
+                <a href="{% url 'update_preferences' %}" class="btn btn-outline-primary btn-sm">Update Preferences</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3><i class="fas fa-question-circle me-2"></i>Available Quizzes</h3>
+            <a href="{% url 'quiz_list' %}" class="btn btn-outline-success btn-sm">View All</a>
+        </div>
+        
+        {% if quizzes %}
+            <div class="row">
+                {% for quiz in quizzes %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ quiz.title|truncatechars:25 }}</h6>
+                                <p class="card-text small">
+                                    <i class="fas fa-list me-1"></i>{{ quiz.questions.count }} questions
+                                </p>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge bg-info">{{ quiz.get_category_display }}</span>
+                                    <span class="badge bg-secondary">{{ quiz.get_level_display }}</span>
+                                </div>
+                                {% if quiz in completed_quizzes %}
+                                    <a href="{% url 'quiz_results' quiz.id %}" class="btn btn-success btn-sm">
+                                        <i class="fas fa-check me-1"></i>View Results
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-play me-1"></i>Take Quiz
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center">
+                <i class="fas fa-question-circle fa-2x text-muted mb-2"></i>
+                <p class="text-muted">No quizzes available for your preferences.</p>
+                <a href="{% url 'update_preferences' %}" class="btn btn-outline-primary btn-sm">Update Preferences</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

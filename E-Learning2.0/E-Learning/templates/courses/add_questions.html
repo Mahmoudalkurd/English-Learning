@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Questions - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-question me-2"></i>Add Question to "{{ quiz.title }}"</h3>
+                <small class="text-muted">Quiz Type: {{ quiz.get_quiz_type_display }} | Category: {{ quiz.get_category_display }} | Level: {{ quiz.get_level_display }}</small>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.question_text.id_for_label }}" class="form-label">Question</label>
+                        {{ form.question_text }}
+                        {% if form.question_text.errors %}
+                            <div class="text-danger">{{ form.question_text.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if quiz.quiz_type == 'mcq' %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.option_a.id_for_label }}" class="form-label">Option A</label>
+                                    {{ form.option_a }}
+                                    {% if form.option_a.errors %}
+                                        <div class="text-danger">{{ form.option_a.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.option_b.id_for_label }}" class="form-label">Option B</label>
+                                    {{ form.option_b }}
+                                    {% if form.option_b.errors %}
+                                        <div class="text-danger">{{ form.option_b.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.option_c.id_for_label }}" class="form-label">Option C</label>
+                                    {{ form.option_c }}
+                                    {% if form.option_c.errors %}
+                                        <div class="text-danger">{{ form.option_c.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.option_d.id_for_label }}" class="form-label">Option D</label>
+                                    {{ form.option_d }}
+                                    {% if form.option_d.errors %}
+                                        <div class="text-danger">{{ form.option_d.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ form.correct_answer.id_for_label }}" class="form-label">Correct Answer</label>
+                            {{ form.correct_answer }}
+                            {% if form.correct_answer.errors %}
+                                <div class="text-danger">{{ form.correct_answer.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Enter the exact text of the correct option (A, B, C, or D)</div>
+                        </div>
+                    {% else %}
+                        <div class="mb-3">
+                            <label for="{{ form.correct_answer.id_for_label }}" class="form-label">Correct Answer</label>
+                            {{ form.correct_answer }}
+                            {% if form.correct_answer.errors %}
+                                <div class="text-danger">{{ form.correct_answer.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Enter the correct answer for the fill-in-the-blank question</div>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add Question
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-list me-2"></i>Questions Added ({{ questions.count }})</h5>
+            </div>
+            <div class="card-body">
+                {% if questions %}
+                    <div class="list-group">
+                        {% for question in questions %}
+                            <div class="list-group-item">
+                                <h6 class="mb-1">Question {{ forloop.counter }}</h6>
+                                <p class="mb-1 small">{{ question.question_text|truncatewords:10 }}</p>
+                                <small class="text-success">
+                                    <i class="fas fa-check me-1"></i>Answer: {{ question.correct_answer }}
+                                </small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No questions added yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

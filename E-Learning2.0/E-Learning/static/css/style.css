@@ -1,0 +1,327 @@
+/* Custom styles for E-Learning Platform */
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+}
+
+.card {
+  border: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn {
+  transition: background-color 0.2s ease;
+}
+
+.hero-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 80px 0;
+  margin-bottom: 50px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="rgba(255,255,255,0.1)"><polygon points="0,0 1000,0 1000,100 0,80"/></svg>');
+  background-size: cover;
+  background-position: bottom;
+  z-index: 1;
+}
+
+.hero-section .container {
+  position: relative;
+  z-index: 10;
+}
+
+.course-card {
+  height: 100%;
+}
+
+.course-card .card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.course-card .card-text {
+  flex-grow: 1;
+}
+
+.navbar-brand {
+  font-weight: bold;
+  font-size: 1.5rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.navbar-nav .nav-link {
+  transition: background-color 0.2s ease;
+  border-radius: 20px;
+  margin: 0 2px;
+}
+
+.navbar-nav .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.user-avatar {
+  font-size: 1.2rem;
+}
+
+.user-info .user-name {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.user-info .user-role {
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.dropdown-menu {
+  border-radius: 15px;
+  padding: 10px 0;
+  margin-top: 10px;
+}
+
+.dropdown-item {
+  padding: 8px 20px;
+  border-radius: 0;
+  margin: 0;
+}
+
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+}
+
+.btn.nav-link {
+  transition: background-color 0.2s ease;
+}
+
+.alert {
+  border-radius: 10px;
+}
+
+.form-control:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.dashboard-stats {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 20px;
+  padding: 30px;
+  margin-bottom: 30px;
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-stats::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.1) 0%,
+    transparent 70%
+  );
+  transform: rotate(45deg);
+}
+
+.stat-card {
+  text-align: center;
+  padding: 20px;
+}
+
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.stat-label {
+  font-size: 1.1rem;
+  opacity: 0.9;
+} /* Simple Professional Button Styling */
+.hero-section .btn {
+  font-weight: 500;
+  padding: 12px 30px;
+  border-radius: 8px;
+  position: relative;
+  z-index: 10;
+}
+
+/* Custom button colors to match card styling */
+.hero-section .btn-primary {
+  background-color: white;
+  border-color: white;
+  color: #667eea;
+}
+
+.hero-section .btn-primary:hover {
+  background-color: #f8f9fa;
+  border-color: #f8f9fa;
+  color: #667eea;
+}
+
+.hero-section .btn-outline-primary {
+  border-color: white;
+  color: white;
+  background-color: transparent;
+}
+
+.hero-section .btn-outline-primary:hover {
+  background-color: white;
+  border-color: white;
+  color: #667eea;
+}
+
+/* Feature Cards */
+.card .fa-video {
+  color: #0d6efd;
+}
+
+.card .fa-question-circle {
+  color: #198754;
+}
+
+.card .fa-chart-line {
+  color: #fd7e14;
+}
+/*
+ Teacher Dashboard Structure Styles */
+.dashboard-section {
+  background: white;
+  border-radius: 15px;
+  padding: 30px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e9ecef;
+}
+
+.section-header h2 {
+  color: #495057;
+  font-weight: 600;
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.section-header .btn {
+  font-weight: 500;
+  padding: 8px 20px;
+  border-radius: 8px;
+}
+
+.section-content {
+  min-height: 200px;
+}
+
+.section-content .card {
+  border: 1px solid #e9ecef;
+}
+
+.section-content .card-title {
+  color: #495057;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.section-content .badge {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+}
+
+/* Empty State Styling */
+.section-content .text-center {
+  color: #6c757d;
+}
+
+.section-content .text-center i {
+  opacity: 0.6;
+}
+
+.section-content .text-center h4,
+.section-content .text-center h5 {
+  color: #6c757d;
+  font-weight: 500;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .dashboard-section {
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 15px;
+  }
+
+  .section-header .btn {
+    align-self: stretch;
+    text-align: center;
+  }
+}
+
+/* Enhanced stat cards for better visual hierarchy */
+.dashboard-stats .stat-card {
+  position: relative;
+  z-index: 2;
+}
+
+.dashboard-stats .stat-number {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-stats .stat-label {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Enhanced dashboard card colors */
+.dashboard-stats .bg-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  transition: transform 0.2s ease-in-out;
+}
+
+.dashboard-stats .bg-success {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+  box-shadow: 0 4px 15px rgba(17, 153, 142, 0.4);
+  transition: transform 0.2s ease-in-out;
+}
+
+.dashboard-stats .bg-info {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+  transition: transform 0.2s ease-in-out;
+}
+
+.dashboard-stats .bg-danger {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+  box-shadow: 0 4px 15px rgba(240, 147, 251, 0.4);
+  transition: transform 0.2s ease-in-out;
+}
+
+.dashboard-stats .bg-warning {
+  background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%) !important;
+  box-shadow: 0 4px 15px rgba(255, 234, 167, 0.4);
+  transition: transform 0.2s ease-in-out;
+}
+
+/* Student badge styling */
+.badge.bg-light {
+  color: #495057 !important;
+  border: 1px solid #dee2e6;
+}

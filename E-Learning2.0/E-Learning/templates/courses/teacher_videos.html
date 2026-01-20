@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}My Videos - Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="fas fa-video me-2"></i>My Videos</h2>
+            <p class="text-muted mb-0">Manage all your educational videos</p>
+        </div>
+        <div>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary me-2">
+                <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+            </a>
+            <a href="{% url 'upload_video' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Add New Video
+            </a>
+        </div>
+    </div>
+
+    {% if videos %}
+        <div class="row">
+            {% for video in videos %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ video.title }}</h5>
+                            <p class="card-text flex-grow-1">{{ video.description|truncatewords:15 }}</p>
+                            
+                            <div class="video-meta mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-info">{{ video.get_category_display }}</span>
+                                    <span class="badge bg-secondary">{{ video.get_level_display }}</span>
+                                </div>
+                                <div class="mb-2">
+                                    {% if video.video_type == 'youtube' %}
+                                        <span class="badge bg-danger"><i class="fab fa-youtube me-1"></i>YouTube</span>
+                                    {% else %}
+                                        <span class="badge bg-primary"><i class="fas fa-file-video me-1"></i>File</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted d-block">
+                                    <i class="fas fa-calendar me-1"></i>Added: {{ video.created_at|date:"M d, Y" }}
+                                </small>
+                            </div>
+                            
+                            <div class="video-actions">
+                                <a href="{% url 'video_detail' video.id %}" class="btn btn-outline-info btn-sm me-2">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                                <a href="{% url 'delete_video' video.id %}" class="btn btn-outline-danger btn-sm">
+                                    <i class="fas fa-trash me-1"></i>Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <p class="text-muted">Total Videos: {{ videos.count }}</p>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-video fa-4x text-muted mb-4"></i>
+            <h3 class="text-muted mb-3">No videos uploaded yet</h3>
+            <p class="text-muted mb-4">Start uploading educational videos to share with your students.</p>
+            <a href="{% url 'upload_video' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>Add Your First Video
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

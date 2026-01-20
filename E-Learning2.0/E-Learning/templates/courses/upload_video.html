@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Video - E-Learning Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-video me-2"></i>Add New Video</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- General form errors -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">Video Title</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger">{{ form.title.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">Video Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.video_type.id_for_label }}" class="form-label">Video Source</label>
+                        {{ form.video_type }}
+                        {% if form.video_type.errors %}
+                            <div class="text-danger">{{ form.video_type.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">Choose whether to upload a video file or link to a YouTube video</div>
+                    </div>
+                    
+                    <!-- File Upload Section -->
+                    <div class="mb-3" id="file-upload-section">
+                        <label for="{{ form.file.id_for_label }}" class="form-label">
+                            <i class="fas fa-upload me-1"></i>Upload Video File
+                        </label>
+                        {{ form.file }}
+                        <div class="form-text">Supported formats: MP4, WebM, AVI (Max size: 100MB)</div>
+                        {% if form.file.errors %}
+                            <div class="text-danger">{{ form.file.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- YouTube URL Section -->
+                    <div class="mb-3" id="youtube-url-section" style="display: none;">
+                        <label for="{{ form.youtube_url.id_for_label }}" class="form-label">
+                            <i class="fab fa-youtube me-1"></i>YouTube Video URL
+                        </label>
+                        {{ form.youtube_url }}
+                        <div class="form-text">
+                            Examples: 
+                            <br>• https://www.youtube.com/watch?v=VIDEO_ID
+                            <br>• https://youtu.be/VIDEO_ID
+                        </div>
+                        {% if form.youtube_url.errors %}
+                            <div class="text-danger">{{ form.youtube_url.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="text-danger">{{ form.category.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.level.id_for_label }}" class="form-label">Level</label>
+                                {{ form.level }}
+                                {% if form.level.errors %}
+                                    <div class="text-danger">{{ form.level.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Add Video
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const videoTypeSelect = document.getElementById('id_video_type');
+    const fileSection = document.getElementById('file-upload-section');
+    const youtubeSection = document.getElementById('youtube-url-section');
+    
+    function toggleSections() {
+        const selectedType = videoTypeSelect.value;
+        
+        if (selectedType === 'file') {
+            fileSection.style.display = 'block';
+            youtubeSection.style.display = 'none';
+            // Clear YouTube URL when switching to file upload
+            const youtubeInput = document.getElementById('id_youtube_url');
+            if (youtubeInput) youtubeInput.value = '';
+        } else if (selectedType === 'youtube') {
+            fileSection.style.display = 'none';
+            youtubeSection.style.display = 'block';
+            // Clear file input when switching to YouTube
+            const fileInput = document.getElementById('id_file');
+            if (fileInput) fileInput.value = '';
+        }
+    }
+    
+    // Initial toggle
+    toggleSections();
+    
+    // Toggle on change
+    videoTypeSelect.addEventListener('change', toggleSections);
+});
+</script>
+{% endblock %}

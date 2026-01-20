@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Quiz - Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Delete Quiz</h4>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-question-circle fa-3x text-danger mb-3"></i>
+                        <h5>Are you sure you want to delete this quiz?</h5>
+                    </div>
+                    
+                    <div class="quiz-details bg-light p-3 rounded mb-4">
+                        <h6 class="fw-bold">{{ quiz.title }}</h6>
+                        <p class="text-muted mb-2">
+                            <span class="badge bg-light text-dark me-2">{{ quiz.get_quiz_type_display }}</span>
+                            <i class="fas fa-list me-1"></i>{{ quiz.questions.count }} questions
+                        </p>
+                        <div class="d-flex justify-content-between">
+                            <span class="badge bg-info">{{ quiz.get_category_display }}</span>
+                            <span class="badge bg-secondary">{{ quiz.get_level_display }}</span>
+                        </div>
+                        <small class="text-muted d-block mt-2">
+                            <i class="fas fa-calendar me-1"></i>Created: {{ quiz.created_at|date:"M d, Y" }}
+                        </small>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Warning:</strong> This action cannot be undone. All questions and student answers will be permanently deleted.
+                    </div>
+                    
+                    <form method="post" class="d-flex justify-content-between">
+                        {% csrf_token %}
+                        <a href="{% url 'teacher_quizzes' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>Delete Quiz
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

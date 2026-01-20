@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz Results - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-chart-line me-2"></i>Quiz Results: {{ quiz.title }}</h3>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-info me-2">{{ quiz.get_category_display }}</span>
+                        <span class="badge bg-secondary me-2">{{ quiz.get_level_display }}</span>
+                        <span class="badge bg-warning text-dark">{{ quiz.get_quiz_type_display }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Score Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h2 class="text-primary">{{ score }}/{{ total_questions }}</h2>
+                            <p class="mb-0">Correct Answers</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h2
+                                class="{% if percentage >= 70 %}text-success{% elif percentage >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ percentage|floatformat:1 }}%
+                            </h2>
+                            <p class="mb-0">Score Percentage</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h2
+                                class="{% if percentage >= 70 %}text-success{% elif percentage >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                                {% if percentage >= 70 %}
+                                <i class="fas fa-trophy"></i> Excellent
+                                {% elif percentage >= 50 %}
+                                <i class="fas fa-thumbs-up"></i> Good
+                                {% else %}
+                                <i class="fas fa-redo"></i> Try Again
+                                {% endif %}
+                            </h2>
+                            <p class="mb-0">Performance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-4">
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar {% if percentage >= 70 %}bg-success{% elif percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                            role="progressbar" style="width: {{ percentage }}%">
+                            {{ percentage|floatformat:1 }}%
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Results -->
+                <h4 class="mb-3">Detailed Results</h4>
+                {% for answer in student_answers %}
+                <div class="card mb-3 {% if answer.is_correct %}border-success{% else %}border-danger{% endif %}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h6 class="card-title">
+                                    Question {{ forloop.counter }}
+                                    {% if answer.is_correct %}
+                                    <span class="badge bg-success ms-2">
+                                        <i class="fas fa-check"></i> Correct
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-danger ms-2">
+                                        <i class="fas fa-times"></i> Incorrect
+                                    </span>
+                                    {% endif %}
+                                </h6>
+                                <p class="card-text">{{ answer.question.question_text }}</p>
+
+                                {% if quiz.quiz_type == 'mcq' %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Your Answer:</strong>
+                                        <span
+                                            class="{% if answer.is_correct %}text-success{% else %}text-danger{% endif %}">
+                                            {{ answer.answer }}
+                                        </span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Correct Answer:</strong>
+                                        <span class="text-success">{{ answer.question.correct_answer }}</span>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Your Answer:</strong>
+                                        <span
+                                            class="{% if answer.is_correct %}text-success{% else %}text-danger{% endif %}">
+                                            "{{ answer.answer }}"
+                                        </span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Correct Answer:</strong>
+                                        <span class="text-success">"{{ answer.question.correct_answer }}"</span>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'quiz_list' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Quizzes
+                    </a>
+                    <div>
+                        {% if percentage < 70 %} <a
+                            href="{% url 'quiz_list' %}?category={{ quiz.category }}&level={{ quiz.level }}"
+                            class="btn btn-warning me-2">
+                            <i class="fas fa-redo me-1"></i>Try Similar Quiz
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'video_list' %}?category={{ quiz.category }}&level={{ quiz.level }}"
+                                class="btn btn-info">
+                                <i class="fas fa-video me-1"></i>Watch Related Videos
+                            </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
